@@ -37,7 +37,6 @@
       font-family: Georgia, "Times New Roman", serif;
     }
 
-    /* Fondo animado con corazones e imágenes */
     .nieve {
       position: fixed;
       inset: 0;
@@ -67,7 +66,6 @@
     .nieve .corazon-img:nth-child(9)  { left: 34%; --tam: 24px; --op: .55; animation-duration: 21s; animation-delay: 7s; }
     .nieve .corazon-img:nth-child(10) { left: 72%; --tam: 19px; --op: .7;  animation-duration: 20s; animation-delay: 8s; }
 
-    /* Partículas al abrir caja */
     .particula {
       position: fixed;
       pointer-events: none;
@@ -77,7 +75,6 @@
       animation: estallar 1.2s ease-out forwards;
     }
 
-    /* Barra de música flotante */
     .musica-bar {
       position: fixed;
       right: 18px;
@@ -192,7 +189,6 @@
     .carta[hidden] { display: none; }
     .carta { animation: aparecer 450ms ease both; }
 
-    /* ===== CAJA DE REGALO CON LISTÓN ===== */
     .caja-wrap {
       display: grid;
       justify-items: center;
@@ -343,7 +339,6 @@
       animation: flotar 2.4s ease-in-out infinite;
     }
 
-    /* ===== CONTENIDO DE LA CARTA ===== */
     .carta-contenido-wrap[hidden] { display: none; }
     .carta-contenido-wrap {
       animation: revelarCarta 600ms cubic-bezier(.2, .85, .25, 1) both;
@@ -377,9 +372,27 @@
 
     .carta h2:focus { outline: none; }
 
+    .foto-recuerdo {
+      margin: 0 0 18px;
+      padding: 8px;
+      border: 1px solid rgba(216, 181, 108, .55);
+      border-radius: 14px;
+      background: #fffdf8;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
+    }
+
+    .foto-recuerdo img {
+      display: block;
+      width: 100%;
+      max-height: 290px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #efe6d8;
+    }
+
     .contenido-carta {
-      max-height: 36vh;
-      max-height: 36svh;
+      max-height: 34vh;
+      max-height: 34svh;
       margin-bottom: 24px;
       overflow-y: auto;
       padding: 18px 18px 18px 20px;
@@ -520,6 +533,8 @@
     const cartas = [
       {
         titulo: "El comienzo",
+        imagen: "./media/foto-sonrisa.jpg",
+        rotacion: "0deg",
         parrafos: [
           "Hola Mi amor, recuerdas la vez que quedamos por primera vez para poder vernos después de decirte todo lo que sentia por ti, ese dia estuve muy nervioso y muy feliz, era la primera vez que llevaba flores a alguien, aquel dia me centre mas en tu linda y hermosa sonrisa, ahi me di cuenta que te volviste en el motivo por el cual debía empezar a ser mejor por ti y por todo lo que queria tener contigo.\nGRACIAS POR DARME LA OPORTUNIDAD DE SER PARTE DE TU VIDA"
         ]
@@ -532,6 +547,8 @@
       },
       {
         titulo: "Algo que quería decirte",
+        imagen: "./media/foto-noche.jpg",
+        rotacion: "90deg",
         parrafos: [
           "Jamás me cansaré de decirtelo, quizás muchas veces sonará repetitivo o incluso quizás te llegues a cansar, pero jamás me cansaré de repetir lo mucho que TE AMO, que me haces feliz, que me complementas y que estoy perdidamente enamorado de ti, Niko, yo quiero seguir siendo aquel con quien jamás te canses de decir TE AMO, con quien siempre sientas que puedes ser vulnerable y que te sientas protegida, quiero seguir de tu lado y mostrarte que tan enamorado y loco por ti estoy, quiero todo contigo. TE AMO"
         ]
@@ -556,6 +573,8 @@
       },
       {
         titulo: "Sueño",
+        imagen: "./media/foto-flores.jpg",
+        rotacion: "0deg",
         parrafos: [
           "Mi mayor deseo contigo para esta Navida es y fue el habernos encontrado y haber decidido darnos la oportunidad de poder estar juntos, me hace muy feliz el poder estar a tu lado y verte cumplir las metas que tienes y que es lo que te apasiona, dejame acompañarte y admirar la grandeza de tus habilidades y de tu valentia."
         ]
@@ -586,6 +605,8 @@
       },
       {
         titulo: "Te amo",
+        imagen: "./media/foto-guardia.jpg",
+        rotacion: "180deg",
         parrafos: [
           "Esta es la última carta.",
           "Amor gracias por todo aquello que haces por mi, por enseñarme, amarme, cuidarme y entenderme, aprecio mucho todo lo que haces por mi y tambien cuanto me demuestras que tanto me amas, cada detalla, cada caricia, cada beso, cada momento que compartimos, cuando nos quedamos dormidos en llamada, cuando estamos a solas divirtiendonos y cuando salimos a comer, cuando te tomo de la mano, todo aquello que hacemos juntos es lo que más aprecio y más recuerdo de nosotros, quiero seguir contruyendo ese tipo de recuendo y momento que solo nosotros podemos tener quiero ser tu lugar seguro y tu complice en todo mi amor. TE AMO MI CHICA DE ZAFIROS DESLUMBRANTES"
@@ -599,7 +620,6 @@
     const indicador = document.querySelector('[role="progressbar"]');
     let indiceActual = 0;
 
-    /* ===== MELODÍA SUAVE (WEB AUDIO API) ===== */
     const btnMusica = document.getElementById("btnMusica");
     const volMusica = document.getElementById("volMusica");
     let audioCtx = null;
@@ -746,6 +766,22 @@
       titulo.tabIndex = -1;
       titulo.textContent = datos.titulo;
 
+      cartaWrap.append(sello, titulo);
+
+      if (datos.imagen) {
+        const marco = document.createElement("figure");
+        marco.className = "foto-recuerdo";
+        const foto = document.createElement("img");
+        foto.src = datos.imagen;
+        foto.alt = `Recuerdo para ${datos.titulo}`;
+        foto.loading = "lazy";
+        if (datos.rotacion && datos.rotacion !== "0deg") {
+          foto.style.transform = `rotate(${datos.rotacion})`;
+        }
+        marco.append(foto);
+        cartaWrap.append(marco);
+      }
+
       const contenido = document.createElement("div");
       contenido.className = "contenido-carta";
 
@@ -763,7 +799,7 @@
         ? "Volver a abrir desde el inicio"
         : "Siguiente regalo →";
 
-      cartaWrap.append(sello, titulo, contenido, boton);
+      cartaWrap.append(contenido, boton);
       seccion.append(cajaWrap, cartaWrap);
 
       return seccion;
